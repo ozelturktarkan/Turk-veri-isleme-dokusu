@@ -1,4 +1,4 @@
-# Türk Veri İşleme Dokusu v3.16 · Kullanım rehberi
+# Türk Veri İşleme Dokusu v3.17 · Kullanım rehberi
 
 **BASLAT.bat** dosyasını çift tıklayın. Tarayıcıda [Doku](http://127.0.0.1:8787/) açılır. Aynı bağlantı noktasında Doku zaten çalışıyorsa tarayıcıda yeniden açılır. Durdurmak için **DURDUR.bat** dosyasını çalıştırın. Açık bir iş varsa önce tamamlanmasını bekleyin veya arayüzden iptal edin.
 
@@ -313,10 +313,11 @@ Denetim, kullanıcı ve asistan iletilerindeki düz metinlerle soru ve yanıt al
 - **Tek sonuç** için hafta, gün, dakika, yaş, TL ve km/sa birimleri soru türüyle eşleştirilir. Kesir ve ondalık biçimler tam sayı oranlarıyla karşılaştırılır. Örneğin 155/2 km/sa ile 77,5 km/sa eşdeğerdir. Eski veri biçimlerindeki yalın sayılar da okunur. Yanlış birim, yinelenmiş cevap alanı veya belirsiz biçim incelemeye gider.
 - **İki sonuç** için EBOB ve EKOK, kelime ve karakter sayıları, un ve şeker miktarları etiket sırasıyla denetlenir. Doku cevaptaki birimleri ve etiketleri okur. Etiketsiz biçimde iki değer arasında virgül ve boşluk aranır.
 - **Yuvarlama** indirim, KDV ve bileşik faiz işlemleri tamamlandığında yapılır. “Tam yarım kuruşu yukarı yuvarlayın” isteğinde 1157,625 TL için 1157,63 TL beklenir. Eşit uzaklıkta hangi yönün seçileceği belirtilmemişse en yakın çift kuruş ve yukarı yuvarlama yöntemleri kabul edilir.
-- **Python işlevleri** için üç görev desteklenir. Bunlar ASCII harflerini kaydırma, iki bölenin katları için sözcük üretme ve hareketli ortalamadır. Soru kalıbından işlev adı, parametreler ve test koşulları çıkarılır. Yanıttaki iki Python bloğunun söz dizimi ağaçları (AST) beklenen işlev ve testlerle karşılaştırılır. Ek ifadeler, eksik testler ve farklı uygulamalar incelemeye gider. Aynı işi yapan farklı bir algoritma da bu kararı alabilir.
+- **Python işlevleri** için dokuz görev ailesi desteklenir. Bunlar ASCII harflerini kaydırma, iki bölenin katları için sözcük üretme, hareketli ortalama, iki sayının toplamı, Türkçe sözcük sıklığı, parantez eşleme, ikili arama, tekrar kaldırma ve palindromdur. Tam soru kalıbından işlev adı ve imzası çıkarılır. İşlevin söz dizimi ağacı (AST) tanımlı çözümle karşılaştırılır.
+- Yeni altı görevde ve iki elemanlı pencerede her çifti ayrı hesaplayan çözümde Doku örnek testlerin sonuçlarını kendisi hesaplar. Desteklenen sınamalar sınırlı sabitler, listeler ve göreve özgü karşılaştırmalardan oluşur. Örneğin ikili aramada sıralı girdi, eşleşen öğe, bulunamayan hedef ve boş liste sınanır. En çok 24 örnek test, listede 64 öğe ve metin sabitinde 256 karakter desteklenir. Eksik kapsam, ek çağrı, yanlış örnek çıktısı ve alternatif uygulama incelemeye gider. Eski üç çözüm kalıbında testlerin söz dizimi ağaçları da referansla karşılaştırılır.
 - Her statik karşılaştırmada yanıt 16.384 karakterle, her blok 4.096 karakter, 96 satır sonu ve 512 simgeyle sınırlıdır. Hareketli ortalamada on elemanlı örnek test için pencere en çok 10 olabilir. Dosyadan okunan kod ve testler yürütülmez. Yapısal eşleşme tüm girdiler için çalışma garantisi vermez. Diğer Python bloklarındaki sözdizimi kontrolü işlev doğruluğunu kapsamaz.
 
-JSONL raporunda **Sonuç doğrulama** için `kontroller.hesap` alanına bakın. Python işlevleri için `yontem` değeri `statik_ast`, `calistirildi` değeri `false` olur. `test_sayisi` eşleşen örnek testlerin sayısını verir.
+JSONL raporunda **Sonuç doğrulama** için `kontroller.hesap` alanına bakın. Python işlevleri için `yontem` değeri `statik_ast`, `calistirildi` değeri `false` olur. `test_sayisi` eşleşen örnek testlerin sayısını verir. `ornek_hesabi` değeri `true` olduğunda örnek sonuçları sabit girdiler üzerinden bağımsız hesaplanmıştır.
 
 Desteklenen örnekleri içeren dosyada `python tests/sonuc_kontrolu.py DOSYA.jsonl` ile sayıları, birimleri, işlevleri ve testleri değiştiren sınamaları bellekte çalıştırabilirsiniz. Eğitim dosyası aynı kalır.
 

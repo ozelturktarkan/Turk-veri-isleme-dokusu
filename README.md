@@ -2,18 +2,24 @@
   <img src="web/logo.svg" alt="" width="68">
   <h1>Türk Veri İşleme Dokusu</h1>
   <p><strong>Türkçe Verileri Türk Halısı Dokur gibi İlmek ilmek dokuyun.</strong></p>
-  <p>v3.16 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
+  <p>v3.17 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
 </div>
 
 ![Kilim desenli şerit](tanitim/dokuma.svg)
 
-**[v3.16 ZIP indir](paket/Turk-veri-isleme-dokusu-v3.16.zip?raw=1)** · [SHA-256](paket/SHA256SUMS) · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
+**[v3.17 ZIP indir](paket/Turk-veri-isleme-dokusu-v3.17.zip?raw=1)** · [SHA-256](paket/SHA256SUMS) · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
 
 Bir eğitim dosyasında aynı soru farklı kişi adlarıyla kaç kez sorulmuş? İkinci yanıtta verilen sayı ilk turdaki hesapla tutarlı mı? Kaynak metinde bulunmayan bir tarih yanıta nereden girmiş?
 
 **Doku**, Türkçe metinleri ve sohbet verilerini bilgisayarınızda tarar. Şüpheli kayıtları gruplar, ilgili satırları yan yana incelemenizi sağlar ve bir kaydın neden işaretlendiğini gösterir. Ön eleme sırasında metinler, puanlar ve seçenek sırası korunur. Hangi örneğin kalacağına siz karar verirsiniz.
 
 ![Türk Veri İşleme Dokusu’nun örnek kayıtları gösteren veri tablosu](tanitim/tablo.jpg)
+
+## v3.17’de Python örnekleri
+
+Doku artık iki sayının toplamı, Türkçe sözcük sıklığı, parantez eşleme, ikili arama, tekrar kaldırma ve palindrom sorularını tanır. İki elemanlı hareketli ortalama için her çifti ayrı hesaplayan çözümü de inceler.
+
+Doku bu yedi durumda işlevin söz dizimi ağacını karşılaştırır ve örnek testlerin sonuçlarını ayrı hesaplar. Veri dosyasındaki kodu çalıştırmaz. Desteklenmeyen çözümler ve doğrulanamayan testler incelemeye gider. [Kullanım rehberi](KULLANIM.md)
 
 ## v3.16’da takip soruları
 

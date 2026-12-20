@@ -1,10 +1,11 @@
-"""Üç Python işlevi ailesi için sınırlı ve yürütmesiz AST karşılaştırması."""
+"""Python işlevleri için sınırlı ve yürütmesiz AST karşılaştırması."""
 import ast
 import keyword
 import re
 import warnings
 
 from .ortak import Result, require
+from . import py_ornek
 
 NAME = r'([a-zA-Z][a-zA-Z_0-9]{0,63})'
 SHIFT = re.compile(
@@ -23,17 +24,22 @@ WINDOW = re.compile(
 FENCE = chr(96)*3
 
 
-def specification(title, name, expected, function, tests, numbers, combined=None):
+def specification(title, name, expected, function, tests, numbers, combined=None, example_kind=None):
     # İşlev adı referansın kullandığı bir yerleşik adı gölgelememeli.
     require(not keyword.iskeyword(name) and name not in
-            {'range','len','sum','str','list','abs','chr','ord'})
+            {'range','len','sum','str','list','abs','chr','ord','set','dict','enumerate',
+             'Counter','normalize','mean'})
     return Result('Python işlevi · '+title, name+' · '+expected,
                   'İşlev ve örnek testlerin söz dizimi ağaçları karşılaştırıldı.',
-                  'function',steps=(function,tests,numbers,combined))
+                  'function',steps=(function,tests,numbers,combined,example_kind,name))
 
 
 def solve(q):
     """Yalnızca tam soru kalıbından beklenen işlevi ve testleri oluştur."""
+    for kind, pattern in py_ornek.PATTERNS.items():
+        if m := pattern.fullmatch(q):
+            title, detail, _ = py_ornek.PROMPTS[kind]
+            return specification(title,m[1],detail,py_ornek.body(kind,m[1]),None,(),example_kind=kind)
     if m := SHIFT.fullmatch(q):
         k, name = int(m[1]),m[2]
         return specification('Sezar kaydırması',name,f'ASCII, {k} adım',f"""
@@ -95,21 +101,25 @@ assert {name}([1]*{k}) == [1.0]
 assert {name}([]) == []
 assert len({name}(list(range(10)))) == 10 - {k} + 1
 assert abs({name}(list(range(10)))[0] - sum(range({k}))/{k}) < 1e-9
-""",(k,k))
+""",(k,k),example_kind='mean2' if k==2 else None)
 
 
-def tree(source):
+def parse(source):
     """Kod yüklenmez. Uzunluk ve simge sınırları ayrıştırmadan önce uygulanır."""
     require(0<len(source)<=4096 and source.count('\n')<=96)
     require(len(re.findall(r'\w+|[^\s\w]',source))<=512)
     with warnings.catch_warnings():
         warnings.simplefilter('ignore',SyntaxWarning)
         node = ast.parse(source,mode='exec')
-    return ast.dump(node,include_attributes=False)
+    return node
+
+
+def tree(source):
+    return ast.dump(parse(source),include_attributes=False)
 
 
 def check(sol,a):
-    function,tests,numbers,combined = sol.steps
+    function,tests,numbers,combined,kind,name = sol.steps
     info = dict(sablon=sol.name,cozuldu=True,beklenen=sol.expected,
                 yontem='statik_ast',calistirildi=False)
     def review(why):
@@ -120,24 +130,44 @@ def check(sol,a):
     if len(parts)!=5 or parts[0] or parts[4]:
         return review('İşlev ve örnek testler için iki ayrı Python bloğu bekleniyor.')
     try:
-        for i,(label,expected) in enumerate((('İşlev',function),('Örnek testler',tests))):
+        blocks = []
+        for i,label in enumerate(('İşlev','Örnek testler')):
             lang,_,code = parts[2*i+1].partition('\n')
             if lang.strip().lower() not in ('py','python','python3') or not code.endswith('\n'):
                 return review(f'{label} bloğunun etiketi veya kapanışı geçersiz.')
-            if tree(code)!=tree(expected):
-                return review(f'{label} için beklenen yapıyla eşleşme yok. Alternatif çözümleri ayrıca inceleyin.')
-        # Tanınan açıklamada sorudaki sayıları ve birleşik çıktı sözcüğünü de denetle.
+            blocks.append(parse(code))
+        actual = ast.dump(blocks[0])
+        if actual==tree(function):
+            if tests is not None:
+                kind = None
+        elif kind!='mean2' or actual!=tree(py_ornek.body('mean2',name)):
+            return review('İşlev için beklenen yapıyla eşleşme yok. Alternatif çözümleri ayrıca inceleyin.')
         note = parts[2].strip()
-        if re.search(r'[\x60()={}\[\];]|(?m:^\s*(?:import|from|def|class|assert)\b)',note):
-            return review('İki blok arasında ek kod olabilecek metin var.')
-        if note.removesuffix('Örnek testler').strip():
-            if tuple(map(int,re.findall(r'\d+',note)))!=numbers:
-                return review('Açıklamadaki sayılar beklenen parametrelerle eşleştirilemedi.')
-            if combined is not None and re.findall(r'"([^"]+)"',note)!=[combined]:
-                return review('Açıklamadaki birleşik çıktı sözcüğü doğrulanamadı.')
+        if kind:
+            try:
+                count = py_ornek.verify_examples(kind,name,blocks[1])
+            except ValueError:
+                return review('Örnek testlerin girdileri, sonuçları veya kapsamı doğrulanamadı.')
+            try:
+                py_ornek.check_note(kind,note)
+            except ValueError:
+                return review('İki blok arasındaki açıklamada desteklenmeyen ifade var.')
+            info['ornek_hesabi'] = True
+        else:
+            if ast.dump(blocks[1])!=tree(tests):
+                return review('Örnek testler beklenen yapıyla eşleşmedi.')
+            count = len(blocks[1].body)
+            if re.search(r'[\x60()={}\[\];]|(?m:^\s*(?:import|from|def|class|assert)\b)',note):
+                return review('İki blok arasında ek kod olabilecek metin var.')
+            if note.removesuffix('Örnek testler').strip():
+                if tuple(map(int,re.findall(r'\d+',note)))!=numbers:
+                    return review('Açıklamadaki sayılar beklenen parametrelerle eşleştirilemedi.')
+                if combined is not None and re.findall(r'"([^"]+)"',note)!=[combined]:
+                    return review('Açıklamadaki birleşik çıktı sözcüğü doğrulanamadı.')
     except (SyntaxError,ValueError,OverflowError,RecursionError):
         return review('Python bloğu güvenle ayrıştırılamadı veya denetim sınırı aşıldı.')
-    count = tests.count('assert ')
     info['test_sayisi'] = count
-    info['okunan'] = f'İşlev gövdesi ve {count} örnek test beklenen yapıyla eşleşti.'
-    return 'gecti',sol.name+' · '+sol.method+' Kod çalıştırılmadı.',info
+    detail = (f'İşlev gövdesi eşleşti. {count} örneğin sonucu bağımsız hesaplandı.'
+              if kind else f'İşlev gövdesi ve {count} örnek test beklenen yapıyla eşleşti.')
+    info['okunan'] = detail
+    return 'gecti',sol.name+' · '+detail+' Kod çalıştırılmadı.',info

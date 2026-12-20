@@ -1,8 +1,14 @@
-# Türk Veri İşleme Dokusu v3.16
+# Türk Veri İşleme Dokusu v3.17
 
 **Türkçe Verileri Türk Halısı Dokur gibi İlmek ilmek dokuyun.**
 
 Doku, Türkçe eğitim verilerini bilgisayarınızda tarar. Birbirine çok benzeyen soruları, kaynaksız iddiaları ve biçim sorunlarını gerekçeleriyle birlikte gösterir. Ön eleme için model, API anahtarı veya ek Python paketi gerekmez.
+
+## v3.17
+
+- Altı yeni Python görev ailesi ve iki elemanlı hareketli ortalama için ikinci bir çözüm yolu tanınır.
+- Doku bu yedi durumda işleve ait örnek testlerin sabit girdilerinden beklenen sonuçları bağımsız hesaplar. Veri dosyasındaki kodu veya testleri çalıştırmaz. Yalnızca desteklenen kalıplar doğrulanır.
+- Ek kod, beklenmeyen çağrı, yanlış örnek sonuç veya eksik sınama kapsamı incelemeye bırakılır. Ön eleme eğitim dosyasını değiştirmez.
 
 ## v3.16
 

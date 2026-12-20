@@ -38,11 +38,19 @@ def numbers(a):
     yield 'birim veya etiket',a+' kg'
 
 
-def functions(a):
+def functions(a,dynamic):
     fence = chr(96)*3
     parts = a.split(fence)
     for i,field in [(1,'işlev'),(3,'örnek test')]:
         loc = parts[i].index('\n')+1
+        if dynamic and i==3:
+            # Bir test girdisini artırmak doğru sonucu değiştirmeyebilir.
+            # Örneklerin her birinde beklenen koşulun tersini iste.
+            for m in re.finditer(r'(?m)^assert (.+)$',parts[i]):
+                edited = parts.copy()
+                edited[i] = parts[i][:m.start()]+'assert not ('+m[1]+')'+parts[i][m.end():]
+                yield field,fence.join(edited)
+            continue
         for m in re.compile(r'\b[0-9]+\b').finditer(parts[i],loc):
             edited = parts.copy()
             edited[i] = parts[i][:m.start()]+str(int(m[0])+1)+parts[i][m.end():]
@@ -63,7 +71,8 @@ def run(path):
                 continue
             try:
                 if 'Python fonksiyonu yazın' in q and cozum.fonksiyon.solve(q):
-                    verify(q,a,functions(a),counts)
+                    dynamic=cozum.check(q,a)[2].get('ornek_hesabi')
+                    verify(q,a,functions(a,dynamic),counts)
                     counts['özgün Python']+=1
                 elif '**Cevap:**' in a:
                     ref=hesap.beklenen(q)
