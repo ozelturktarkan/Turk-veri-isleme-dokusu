@@ -1,4 +1,4 @@
-# Türk Veri İşleme Dokusu v3.15 · Kullanım rehberi
+# Türk Veri İşleme Dokusu v3.16 · Kullanım rehberi
 
 **BASLAT.bat** dosyasını çift tıklayın. Tarayıcıda [Doku](http://127.0.0.1:8787/) açılır. Aynı bağlantı noktasında Doku zaten çalışıyorsa tarayıcıda yeniden açılır. Durdurmak için **DURDUR.bat** dosyasını çalıştırın. Açık bir iş varsa önce tamamlanmasını bekleyin veya arayüzden iptal edin.
 
@@ -332,6 +332,16 @@ Desteklenen örnekleri içeren dosyada `python tests/sonuc_kontrolu.py DOSYA.jso
 
 JSONL raporunda `kontroller.hesap.turlar` dizisi bulunur. `tur` ve varsa `dayanak` 1’den başlar. `kanit` denetlenen ilişkiyi, `esitlik` çözümlenen sayısal eşitliklerin sayısını gösterir. Özel kurallarla incelenen cebir ve sözel ifadeler bu sayıya girmez.
 
+#### Aynı işlemi yeni girdilerle sürdürme
+
+v3.16’da 15 hesap türü için ek takip kalıpları bulunur. Kesirli işlem, denklem, denklem sistemi, EBOB ve EKOK, asal çarpanlar, birim dönüşümü, gün farkı, takvim, ortalama hız, indirim ve KDV, para üstü, birikim, yaş, tarif ölçekleme ve musluk soruları desteklenir.
+
+Örneğin ilk turda `2x + 2 = x + 5` çözülür. Kullanıcı “Sol taraf aynı kalsın. Sağ taraf x + 8 olursa x kaç olur?” dediğinde Doku `2x + 2 = x + 8` denklemini kurar ve `x = 6` sonucunu arar. Sonraki turda sağ taraf korunacaksa `x + 8` kullanılır.
+
+Doku yeni koşulları kullanıcı iletisinin tamamından okur. Önceki yanıtın doğru olması bağlamın aktarılması için gereklidir. Asistanın yazdığı sayılar yeni girdiler olarak alınmaz. Birim uyuşmazlığı, çözülemeyen ek koşul, birden fazla sonuç veya tanınmayan ara işlem incelemeye gider. Desteklenen çözümlerde `**Cevap:**` öncesindeki sayısal adımlar da karşılaştırılır. JSONL raporunda `ara_islem` değeri `true` ise bu denetim yapılmıştır. Serbest açıklamaların tüm anlamı sınanmaz.
+
+Çözümlü takip örneklerini sınamak için `python tests/ardisik_kontrolu.py DOSYA.jsonl` çalıştırın. Bu sınama desteklenen ilk sorudan sonra aynı türde takip soruları ve her turda işlem adımları bekler. Bellekteki kopyalarda ara işlemi veya sonucu değiştirir, ek koşul ve ikinci bir cevap ekler. Kaynak dosyayı değiştirmez.
+
 İki turlu, farklı matematik sorularından oluşan ve ilk yanıtta `Sonuç:` satırı bulunan bir sınama kümesi için `python tests/diyalog_kontrolu.py DOSYA.jsonl` çalıştırabilirsiniz. Test, her sayının bir artırılmasının ve başka bir sorudan yanıt taşınmasının hatalı olacağı örneklere yöneliktir. Değişiklikler yalnızca bellekte yapılır.
 
 ### Matematik ve mantık şablonları
@@ -419,7 +429,7 @@ Toplam alanı `puan` ise ayrıntılar `puan_detay` altındadır. Dosyada hazır 
 ## Doğrulama
 
 ~~~powershell
-python -X utf8 tests/test_doku.py
+python -X utf8 -m unittest discover -s tests
 python -X utf8 tests/yuk.py 2000000
 ~~~
 

@@ -2,18 +2,24 @@
   <img src="web/logo.svg" alt="" width="68">
   <h1>Türk Veri İşleme Dokusu</h1>
   <p><strong>Türkçe Verileri Türk Halısı Dokur gibi İlmek ilmek dokuyun.</strong></p>
-  <p>v3.15 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
+  <p>v3.16 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
 </div>
 
 ![Kilim desenli şerit](tanitim/dokuma.svg)
 
-**[v3.15 ZIP paketini indir](paket/Turk-veri-isleme-dokusu-v3.15.zip?raw=1)** · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
+**[v3.16 ZIP indir](paket/Turk-veri-isleme-dokusu-v3.16.zip?raw=1)** · [SHA-256](paket/SHA256SUMS) · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
 
 Bir eğitim dosyasında aynı soru farklı kişi adlarıyla kaç kez sorulmuş? İkinci yanıtta verilen sayı ilk turdaki hesapla tutarlı mı? Kaynak metinde bulunmayan bir tarih yanıta nereden girmiş?
 
 **Doku**, Türkçe metinleri ve sohbet verilerini bilgisayarınızda tarar. Şüpheli kayıtları gruplar, ilgili satırları yan yana incelemenizi sağlar ve bir kaydın neden işaretlendiğini gösterir. Ön eleme sırasında metinler, puanlar ve seçenek sırası korunur. Hangi örneğin kalacağına siz karar verirsiniz.
 
 ![Türk Veri İşleme Dokusu’nun örnek kayıtları gösteren veri tablosu](tanitim/tablo.jpg)
+
+## v3.16’da takip soruları
+
+“Sol taraf aynı kalsın” dendiğinde Doku, bir önceki kullanıcı sorusundaki sol tarafı yeni sağ tarafla birleştirir ve denklemi yeniden çözer. Üçüncü soruda ikinci turda doğrulanan değerler geçerlidir. Tanımadığı ek koşulu incelemeye bırakır.
+
+Bu denetim 15 hesap türünü kapsar. Doku, bilinen çözüm biçimlerinde sayısal ara işlemleri ve nihai sonucu kontrol eder. Kaynak kayıtlar değişmez. [Desteklenen hesaplar ve sınırlar](KULLANIM.md#çok-turlu-konuşmalar)
 
 ## v3.15’te neler değişti?
 
@@ -112,7 +118,7 @@ Ters yönde dönüştürmek için TXT veya Markdown çıktısı seçip metin şa
 ## Test ve performans
 
 ```bash
-python -X utf8 tests/test_doku.py
+python -X utf8 -m unittest discover -s tests
 python -X utf8 tests/yuk.py 2000000
 ```
 

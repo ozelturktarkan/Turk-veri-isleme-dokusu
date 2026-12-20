@@ -4,7 +4,7 @@ import re
 import cozum
 import baglam
 import metin
-from cozum import takip, sohbet
+from cozum import ardisik, takip, sohbet
 from cozum.ortak import Result
 import hesap
 import odeme
@@ -66,15 +66,25 @@ def check(pairs,required,separate_payments=False):
         return custom
     reports = []
     base = None
+    problem = None
     for n,(q,a) in enumerate(pairs,1):
         entry = {'tur':n}
-        if separate_payments and odeme.purchase(q):
+        initial = ardisik.start(q)
+        # Tam sepetin ödemesi sonraki soruya dayanak olabileceğinden ilk
+        # turun sonucunu da doğrula. Eksik sepetleri ödeme aracına bırak.
+        if separate_payments and not initial and odeme.purchase(q):
+            problem = None
             base = None
             reports.append(dict(tur=n,durum='atla',gerekce='Ödeme denetiminde incelendi.'))
             continue
         result = single(q,a,False)
         if result:
             # Bağımsız soruyla başlayan tur, eski çözümü devralmaz.
+            problem = None
+            if initial and result[0]=='gecti':
+                result = ardisik.validate(initial,a,result)
+                if result[0]=='gecti':
+                    problem = initial
             sol = reference(q) if result[0]=='gecti' else None
             base = (n,q,sol) if sol else None
             if sol:
@@ -85,6 +95,10 @@ def check(pairs,required,separate_payments=False):
                     except (ValueError,ArithmeticError):
                         result = ('incele','Ara adımlarda doğrulanamayan bir eşitlik var.',*result[2:])
                         base = None
+        elif problem:
+            entry.update(dayanak=n-1,sablon=problem.rule.label)
+            result,problem = ardisik.check(problem,q,a)
+            base = None
         elif base:
             start,question,solution = base
             entry.update(dayanak=start,sablon=solution.name)
