@@ -87,6 +87,8 @@ def read_answer(solution, a):
 
 
 def check_steps(solution, a):
+    if solution.mode=='boolean' and not mantik.boolean_steps(solution,a):
+        return 'Önermenin alt ifadeleri veya ara doğruluk değerleri doğrulanamadı.'
     if solution.mode=='prime_proof':
         return asallik.check_steps(solution,a)
     if solution.mode=='bits':

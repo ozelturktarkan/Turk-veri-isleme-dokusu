@@ -2,12 +2,12 @@
   <img src="web/logo.svg" alt="" width="68">
   <h1>Türk Veri İşleme Dokusu</h1>
   <p><strong>Türkçe Verileri Türk Halısı Dokur gibi İlmek ilmek dokuyun.</strong></p>
-  <p>v3.17 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
+  <p>v3.18 &nbsp; · &nbsp; 19 yerel denetim &nbsp; · &nbsp; Python 3.11+ &nbsp; · &nbsp; Ek paket gerektirmez</p>
 </div>
 
 ![Kilim desenli şerit](tanitim/dokuma.svg)
 
-**[v3.17 ZIP indir](paket/Turk-veri-isleme-dokusu-v3.17.zip?raw=1)** · [SHA-256](paket/SHA256SUMS) · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
+**[v3.18 ZIP indir](paket/Turk-veri-isleme-dokusu-v3.18.zip?raw=1)** · [SHA-256](paket/SHA256SUMS) · [Kullanım rehberi](KULLANIM.md) · [Sürüm notları](SURUM-NOTLARI.md) · [Eski sürümler](Eski%20Sürümler/README.md)
 
 Bir eğitim dosyasında aynı soru farklı kişi adlarıyla kaç kez sorulmuş? İkinci yanıtta verilen sayı ilk turdaki hesapla tutarlı mı? Kaynak metinde bulunmayan bir tarih yanıta nereden girmiş?
 
@@ -15,23 +15,26 @@ Bir eğitim dosyasında aynı soru farklı kişi adlarıyla kaç kez sorulmuş? 
 
 ![Türk Veri İşleme Dokusu’nun örnek kayıtları gösteren veri tablosu](tanitim/tablo.jpg)
 
-## v3.17’de Python örnekleri
+## v3.18 · Benzer iki soru ne zaman farklıdır?
 
-Doku artık iki sayının toplamı, Türkçe sözcük sıklığı, parantez eşleme, ikili arama, tekrar kaldırma ve palindrom sorularını tanır. İki elemanlı hareketli ortalama için her çifti ayrı hesaplayan çözümü de inceler.
+Metinleri **%95,7 benzer** olan iki mantık sorusunu ele alalım. Her ikisinde de `p`, `q` ve `r` yanlış. Parantezler son işlemi değiştiriyor.
 
-Doku bu yedi durumda işlevin söz dizimi ağacını karşılaştırır ve örnek testlerin sonuçlarını ayrı hesaplar. Veri dosyasındaki kodu çalıştırmaz. Desteklenmeyen çözümler ve doğrulanamayan testler incelemeye gider. [Kullanım rehberi](KULLANIM.md)
+| Önerme | Son işlem | Sonuç |
+|---|---|---|
+| `q → ((r ∧ q) ∧ q)` | “İse” bağlacının ön bileşeni yanlış. | **Doğru** |
+| `(q → (q ∧ r)) ∧ q` | “Ve” bağlacının sağ bileşeni yanlış. | **Yanlış** |
 
-## v3.16’da takip soruları
+Doku önce her çözümün sonucunu ve yazılı ara adımlarını denetler. Ardından iki önermeyi sekiz olası değer atamasıyla sınar. Bu örnekte **sekiz satırın dördünde** sonuçlar farklı çıkar. Doku benzerlik puanını raporda tutar ve iki soruyu eğitimde kullanılabilecek farklı örnekler olarak gösterir. Eşdeğer önermelerde yakın tekrar denetimi sürer.
 
-“Sol taraf aynı kalsın” dendiğinde Doku, bir önceki kullanıcı sorusundaki sol tarafı yeni sağ tarafla birleştirir ve denklemi yeniden çözer. Üçüncü soruda ikinci turda doğrulanan değerler geçerlidir. Tanımadığı ek koşulu incelemeye bırakır.
+**37.079 kayıtlık denemede** aynı dosya ve aynı 19 denetimle v3.17’de bir uyarı, v3.18’de sıfır uyarı çıktı. Yalnızca yukarıdaki eşleşmenin kararı değişti. Sıfır uyarı, açık uçlu yanıtların tümünün doğru olduğunu garanti etmez. [Denetimin kapsamı](KULLANIM.md) · [Sınama sonuçları](SURUM-NOTLARI.md#v318)
 
-Bu denetim 15 hesap türünü kapsar. Doku, bilinen çözüm biçimlerinde sayısal ara işlemleri ve nihai sonucu kontrol eder. Kaynak kayıtlar değişmez. [Desteklenen hesaplar ve sınırlar](KULLANIM.md#çok-turlu-konuşmalar)
+### v3.15’ten bu yana
 
-## v3.15’te neler değişti?
-
-- **Karıştırınca aynı eşleşmeler.** Yakın soru ve yanıtlar içeriklerine göre karşılaştırılır. Özellikle kalabalık soru kalıplarında ilk sıraya gelen örnekler diğerlerini dışarıda bırakmaz.
-- **Çok turlu denetim.** Fiyat, tarih, süre veya katılımcı sayısı değişirse Doku tanıdığı görevlerde ilgili değerleri yeniden hesaplar. Excel, SQL ve Python örneklerini çalıştırmadan inceler. Doğrulayamadığı turu ve gerekçeyi gösterir.
-- **Sınanabilen kısmı görme.** Bir tarife önerilen kahve oranı seçimdir. Doku, sonraki iki kişilik ölçünün bu oranla tutarlı olup olmadığını kontrol eder. Raporda bu ayrımı görebilirsiniz.
+| Sürüm | Doku neyi kontrol ediyor? |
+|---|---|
+| **v3.18** | Tanıdığı önerme sorularında işlem sırasını, ara doğruluk değerlerini ve iki çözümün doğruluk tablolarını karşılaştırır. |
+| **v3.17** | Altı yeni Python görevinde ve iki elemanlı hareketli ortalama için ek bir çözümde kodun yapısını inceler. Örnek sonuçları bağımsız hesaplar. Veri dosyasındaki kodu çalıştırmaz. |
+| **v3.16** | 15 hesap türünde “Sol taraf aynı kalsın” gibi takip sorularını önceki turdaki bilgilerle çözer. Belirsiz bir koşulu incelemeye bırakır. |
 
 ## İlk taramanızı yapın
 

@@ -5,25 +5,80 @@ import re
 from .ortak import Result, require
 
 
-def boolean(expr, env):
-    # Tam parantezli küçük dil. Kullanıcı metni Python ifadesine dönüşmez.
-    require(len(expr)<=200)
+BOOLEAN = re.compile(
+    r'p = (Doğru|Yanlış), q = (Doğru|Yanlış), r = (Doğru|Yanlış) olduğuna göre (.+) '
+    r'ifadesinin doğruluk değerini bul\. \(∧ ve, ∨ veya, ¬ değil, → ise, ⊕ ya da\)')
+
+
+def boolean_tree(expr):
+    """Öncelik tahmini yapmadan tam parantezli ifadeyi çözümle."""
+    require(0<len(expr)<=200)
     stream=iter(expr.replace(' ',''))
     def parse():
         ch=next(stream,'')
-        if ch in env:
-            return env[ch]
+        if ch in ('p','q','r'):
+            return ch
         if ch=='¬':
-            return not parse()
+            return ('¬',parse())
         require(ch=='(')
         a=parse()
         op=next(stream,'')
+        if op==')':
+            return a  # Fazladan gruplama işlem sırasını değiştirmez.
+        require(op in ('∧','∨','→','⊕'))
         b=parse()
         require(next(stream,'')==')')
-        return {'∧':a and b, '∨':a or b, '→':not a or b, '⊕':a!=b}[op]
-    value=parse()
+        return (op,a,b)
+    tree=parse()
     require(next(stream,None) is None)
+    return tree
+
+
+def boolean_value(tree, env, steps=None):
+    if isinstance(tree,str):
+        return env[tree]
+    op=tree[0]
+    a=boolean_value(tree[1],env,steps)
+    if op=='¬':
+        value=not a
+    else:
+        b=boolean_value(tree[2],env,steps)
+        value={'∧':a and b,'∨':a or b,'→':not a or b,'⊕':a!=b}[op]
+    if steps is not None:
+        steps[tree]=value
     return value
+
+
+def boolean(expr, env):
+    return boolean_value(boolean_tree(expr),env)
+
+
+def truth_table(tree):
+    """Satır sırası p, q, r için 000, 001, …, 111."""
+    return tuple(boolean_value(tree,dict(zip('pqr',values)))
+                 for values in product((False,True),repeat=3))
+
+
+def boolean_steps(solution, answer):
+    """Yazılan alt ifadeleri sorunun ağacına ve değerlerine bağla."""
+    if '\n' not in answer:
+        return True  # Kısa yanıtın sonucu zaten ayrı karşılaştırılır.
+    lines=answer.splitlines()
+    if lines[0]=='En içteki alt ifadelerden dışa doğru değerlendirelim:':
+        lines=lines[1:]
+    expected=dict(solution.steps)
+    seen=set()
+    for line in lines[:-1]:
+        if not line.strip():
+            continue
+        m=re.fullmatch(r'- (.{1,200}) = (Doğru|Yanlış)',line)
+        if not m:
+            return False
+        node=boolean_tree(m[1])
+        if node not in expected or expected[node]!=(m[2]=='Doğru'):
+            return False
+        seen.add(node)
+    return seen==expected.keys() and lines[-1].startswith('Sonuç:')
 
 
 def proposition(line):
@@ -155,13 +210,14 @@ def solve(q):
         return assignment(q)
     if 'Buna göre en ' in q:
         return ranking(q)
-    m=re.fullmatch(r'p = (Doğru|Yanlış), q = (Doğru|Yanlış), r = (Doğru|Yanlış) olduğuna göre (.+) '
-                   r'ifadesinin doğruluk değerini bul\. \(∧ ve, ∨ veya, ¬ değil, → ise, ⊕ ya da\)',q)
+    m=BOOLEAN.fullmatch(q)
     if m:
         env={key:m[i]=='Doğru' for i,key in enumerate('pqr',1)}
-        truth=boolean(m[4],env)
+        steps={}
+        truth=boolean_value(boolean_tree(m[4]),env,steps)
         return Result('Önerme mantığı','Doğru' if truth else 'Yanlış',
-                      f'{m[4]} ifadesindeki işleçler verilen p, q ve r değerleriyle değerlendirildi.')
+                      f'{m[4]} ifadesindeki işleçler verilen p, q ve r değerleriyle değerlendirildi.',
+                      mode='boolean',steps=tuple(steps.items()))
     m=re.fullmatch(r'(\d+) \w+ oluşan bir grupta (\d+) kişi [\w ]+, (\d+) kişi [\w ]+; (\d+) kişi ise her iki gruba da giriyor\. '
                    r'Kaç kişi bu iki gruptan en az birine giriyor, kaç kişi yalnızca birincisine giriyor ve kaç kişi hiçbirine girmiyor\?',q)
     if m:

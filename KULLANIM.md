@@ -1,4 +1,4 @@
-# Türk Veri İşleme Dokusu v3.17 · Kullanım rehberi
+# Türk Veri İşleme Dokusu v3.18 · Kullanım rehberi
 
 **BASLAT.bat** dosyasını çift tıklayın. Tarayıcıda [Doku](http://127.0.0.1:8787/) açılır. Aynı bağlantı noktasında Doku zaten çalışıyorsa tarayıcıda yeniden açılır. Durdurmak için **DURDUR.bat** dosyasını çalıştırın. Açık bir iş varsa önce tamamlanmasını bekleyin veya arayüzden iptal edin.
 
@@ -228,6 +228,12 @@ Kayıt ayrıntısında kesiti, nedenini ve öneriyi okuyun. İleti ve karakter s
 - Bilgilendirici şablonlar için ortak sözcük çiftleri ve beş karakterlik parçalarla en fazla sekiz ek aday denenir. Bu ek seçim, uyarı verebilecek adayları sınırlandırmaz. Yoğun ve birbirine çok benzeyen veri kümelerinde maliyet artabilir.
 - Aynı soru ve bağlamın tekrarlarında bir temsilciyle karşılaştırma yapılır. Yakın soru ve yanıt çiftleri içerik sırasında bir yönde raporlanır. Birden çok yakın eşleşme varsa `adet` ve en yüksek puanlı 50 `eslesmeler` ayrıntısı görülür. Satır numaraları her zaman açılan dosyayı gösterir. Dosya sırasını değiştirince karşılaştırmayı aynı içerik veya değişmeyen kimlikler üzerinden yapın.
 - Paragraf, yanıt ve çelişki denetimleri de sınırlarını içerik sırasına göre uygular. **Tam tekrar** ayrı bir denetimdir. Bire bir kopyalarda ilk dosya satırını göstermeyi sürdürür.
+
+**Önerme mantığı** için v3.18’de ek bir ayrım uygulanır. Örneğin p, q ve r yanlışken `(q → ((r ∧ q) ∧ q))` doğrudur. `((q → (q ∧ r)) ∧ q)` yanlıştır. İlkinde son işlem koşullu önerme, ikincisinde ve bağlacıdır.
+
+Doku yalnızca tanıdığı tam soru kalıbındaki p, q ve r ile ∧, ∨, →, ⊕ ve ¬ işleçlerini çözümler. İkili işlemlerde gruplama açık olmalıdır. İfade en çok 200 karakter olabilir. Yazılı çözüm adımları varsa her farklı alt ifadenin değeri sorudan hesaplanır. Aynı alt ifadenin bir kez gösterilmesi yeterlidir.
+
+Aynı başlangıç değerlerini taşıyan ve yakın tekrar eşiğini geçen iki önermenin de çözümü doğrulandığında işlem ağaçları ile sekiz olası değer ataması karşılaştırılır. Farklı doğruluk tabloları **Eğitim varyantı** olarak gösterilir. Puan ve eşleşen satır görünür kalır. Yalnızca ek parantez koymak veya eşdeğer bir gruplama yapmak bu ayrım için yeterli değildir. Biçimi çözülemeyen veya sonucu doğrulanamayan örneklerde bu kural uygulanmaz.
 
 Metin benzerliği, üç karakterlik parçaların ve sözcüklerin Dice benzerliklerini %70 ve %30 ağırlıkla birleştirir. Sonuçta sorunun ağırlığı %55, yanıtın %45’tir. Soru için en az %80, yanıt için %70 ve toplamda %85 aranır. Toplam %95 ve üstünde **Çok benzer kayıt** uyarısı verilir. Değişen sayılar, işlem işaretleri, tanınan kıyas önermeleri veya Python girdileri genellikle **Benzer şablon** olarak gösterilir. Şablonlar bilgi amaçlıdır. Birebir kopyalar ayrıca **Tam tekrar** denetiminden geçer.
 

@@ -7,6 +7,8 @@ from zlib import crc32
 import json
 import re
 
+import cozum
+from cozum import mantik
 from kalite import input_data
 
 from metin import lower, context
@@ -35,6 +37,33 @@ def different_inputs(q,other):
 
 def normalize(text):
     return PUNCT.sub('',SPACE.sub(' ',lower(text)).strip()).rstrip()
+
+
+def logic_profile(question,answer):
+    """Yalnız tanınan ve kendi çözümü doğru olan önermeye kanıt üret."""
+    match=mantik.BOOLEAN.fullmatch(question.strip())
+    if not match:
+        return
+    checked=cozum.check(question,answer)
+    if not checked or checked[0]!='gecti':
+        return
+    tree=mantik.boolean_tree(match[4])
+    return match.groups()[:3],tree,mantik.truth_table(tree),checked[2]['beklenen']
+
+
+def logic_variant(left,right):
+    if not left or not right:
+        return
+    values,tree,table,answer=left
+    other_values,other_tree,other_table,other_answer=right
+    if values!=other_values or tree==other_tree or table==other_table:
+        return
+    count=sum(a!=b for a,b in zip(table,other_table))
+    reason=(f'Parantezler son işlemi değiştiriyor ({tree[0]} ve {other_tree[0]}).'
+            if isinstance(tree,tuple) and isinstance(other_tree,tuple) and tree[0]!=other_tree[0]
+            else 'Önermelerin işlem sırası veya değişkenleri farklı.')
+    return (f'{reason} 8 olası değer atamasının {count} tanesinde sonuç değişiyor. '
+            f'Verilen değerlerde bu kayıt için {answer}, diğeri için {other_answer} doğrulandı.')
 
 
 def variant(q,a,other,reply,source,previous,same_response):
@@ -121,7 +150,7 @@ def ordered(rows, progress, total):
         yield r,wrap(json.loads(body))
 
 
-def samples_by_content(rows,pair,progress,total):
+def samples_by_content(rows,pair,progress,total,propositions=None):
     samples=[]
     for r,d in ordered(rows,progress,total):
         q,a=pair(d)
@@ -134,6 +163,10 @@ def samples_by_content(rows,pair,progress,total):
         ans=normalize(a)
         bg=background(d)
         evidence=key(normalize(ctx)) if ctx else b''
+        if propositions is not None and not ctx and len(question)<=2048 and len(a)<=4000:
+            profile=logic_profile(question,a)
+            if profile:
+                propositions[r]=profile
         samples.append((bg,evidence,text,len(ans),ans,len(question),question,key(a),r))
     # Kararlı sıralamada tam eşitlikler içerik dizinindeki sıralarını korur.
     samples.sort(key=lambda item:item[:-1])
@@ -148,7 +181,8 @@ def build(rows,pair,progress,total):
     # komşusuna göre elenmez. Kova uzunluğu veya ilk k aday sınırı yoktur.
     words_by_input=defaultdict(list)
     templates=defaultdict(list)
-    ordered_samples=samples_by_content(rows,pair,progress,total)
+    propositions={}
+    ordered_samples=samples_by_content(rows,pair,progress,total,propositions)
     groups=Counter((x[0],tuple(VARIABLE.findall(x[2]))) for x in ordered_samples)
     for i,record in enumerate(ordered_samples,1):
         bg,evidence,text,_,ans,_,question,raw_key,r=record
@@ -219,7 +253,9 @@ def build(rows,pair,progress,total):
                 continue
             reason=different_inputs(text,oldq)
             if sim>=.95 and not reason:
-                why=variant(text,ans,oldq,olda,question,old_question,raw_key==old_key)
+                why=logic_variant(propositions.get(r),propositions.get(ref))
+                if not why:
+                    why=variant(text,ans,oldq,olda,question,old_question,raw_key==old_key)
                 if not why:
                     warnings.append((-sim,rank,ref))
                     continue

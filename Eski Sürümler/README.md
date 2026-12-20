@@ -4,6 +4,10 @@
 
 | Sürüm | Öne çıkan değişiklik |
 |---|---|
+| [v3.17](../paket/Turk-veri-isleme-dokusu-v3.17.zip?raw=1) | Altı yeni Python görevi ve hareketli ortalama için ek bir çözümün kod çalıştırmadan denetimi |
+| [v3.16](../paket/Turk-veri-isleme-dokusu-v3.16.zip?raw=1) | 15 hesap türünde önceki turdan aktarılan değerler ve değişen girdiler |
+| [v3.15](../paket/Turk-veri-isleme-dokusu-v3.15.zip?raw=1) | Çok turlu konuşmalarda yanlış alarmların azaltılması ve kayıt sırasından bağımsız benzerlik taraması |
+| [v3.14](../paket/Turk-veri-isleme-dokusu-v3.14.zip?raw=1) | 19 yerel denetim ve gerekçeli inceleme raporları |
 | [v3.13](Doku-v3.13.zip) | Kayıt bazında inceleme paketi, MCP ile okuma, araç girdilerini karşılaştırma |
 | [v3.12](Doku-v3.12.zip) | Birimli hesaplar, yuvarlama ve Python işlevlerinin statik denetimi |
 | [v3.11](Doku-v3.11.zip) | Çok turlu konuşmalarda takip sorularının bağlama göre denetimi |
@@ -25,6 +29,8 @@
 
 ## Paketlerin kaynağı
 
+v3.16 ve v3.17’nin ayrı kaynak kopyaları bulunmadığından iki paket, v3.15 kaynakları ve v3.18’e kadar yapılan değişiklikler kullanılarak yeniden oluşturuldu. Her paket kendi birim testlerinden geçti. İki paketin de 5.302 kayıtta ürettiği raporlar, ilgili sürümden saklanan raporlarla satır satır eşleşti.
+
 v3.7, o sürüm için hazırlanmış dağıtım paketidir. v3.9, v3.12 ve v3.13 yerel kaynak yedekleri ve ortak proje dosyalarından paketlendi. v3.8, v3.10 ve v3.11’in eksiksiz arşivleri bulunamadığı için bu sürümler komşu sürümlerin kaynaklarından yeniden oluşturuldu. Bu üç paketin denetim sonuçları, ilgili tarihlerde saklanan raporlarla kayıt kayıt eşleşti. Bu karşılaştırma eski kaynak dosyalarının bayt düzeyinde aynı olduğunu göstermez.
 
 | Yeniden oluşturulan sürüm | Taranan kayıt | İncelemeye ayrılan | Denetim sonucu farklı olan kayıt |
@@ -32,12 +38,14 @@ v3.7, o sürüm için hazırlanmış dağıtım paketidir. v3.9, v3.12 ve v3.13 
 | v3.8 | 29.354 | 57 | 0 |
 | v3.10 | 31.929 | 1.115 | 0 |
 | v3.11 | 31.804 | 990 | 0 |
+| v3.16 | 5.302 | 7 | 0 |
+| v3.17 | 5.302 | 0 | 0 |
 
-Arşiv paketlerini ayrı dizinlere çıkarın. Testleri kendi sürüm klasöründen `python -X utf8 tests/test_doku.py` komutuyla çalıştırabilirsiniz. Raporlar ve eğitim verileri arşive dahil edilmedi.
+Arşiv paketlerini ayrı dizinlere çıkarın. v3.16 ve sonrasında `python -X utf8 -m unittest discover -s tests` komutunu kullanın. Önceki sürümlerin testlerini kendi sürüm klasöründen `python -X utf8 tests/test_doku.py` komutuyla çalıştırabilirsiniz. Raporlar ve eğitim verileri arşive dahil edilmedi.
 
 ## Dosya bütünlüğü
 
-ZIP dosyalarının SHA-256 değerleri [SHA256SUMS](SHA256SUMS) dosyasında yer alır. Linux’ta bu klasörden tüm arşivleri doğrulayabilirsiniz.
+v3.14 ve sonrası için [paket klasöründeki SHA256SUMS](../paket/SHA256SUMS) dosyasını, daha eski sürümler için [bu klasördeki SHA256SUMS](SHA256SUMS) dosyasını kullanın. Linux’ta ilgili klasördeki tüm paketleri doğrulamak için şu komutu çalıştırın.
 
 ```bash
 sha256sum -c SHA256SUMS

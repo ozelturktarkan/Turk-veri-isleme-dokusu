@@ -1396,7 +1396,7 @@ class Tests(unittest.TestCase):
                              dict(role='assistant',content="9'e böl."),dict(role='tool',content="2'e")]}
         m=self.add('\n'.join(json.dumps(x) for x in [example,dict(soru="5'te",yanıt="1'de"),dict(soru="Soru",yanıt="Yanıt")]))
         s=self.op(m,'screen',checks=['sayi_eki'])
-        self.assertEqual(s['version'],'3.17')
+        self.assertEqual(s['version'],'3.18')
         self.assertEqual(s['counts'],dict(gecti=1,incele=1,ayir=0,atla=1))
         self.assertEqual(s['suffixes']['issues'],5)
         self.assertEqual(s['suffixes']['checked'],8)

@@ -1,8 +1,16 @@
-# Türk Veri İşleme Dokusu v3.17
+# Türk Veri İşleme Dokusu v3.18
 
 **Türkçe Verileri Türk Halısı Dokur gibi İlmek ilmek dokuyun.**
 
 Doku, Türkçe eğitim verilerini bilgisayarınızda tarar. Birbirine çok benzeyen soruları, kaynaksız iddiaları ve biçim sorunlarını gerekçeleriyle birlikte gösterir. Ön eleme için model, API anahtarı veya ek Python paketi gerekmez.
+
+## v3.18
+
+- Benzerlik denetimi, tanınan p, q ve r önermelerinin işlem sırasını ve sekiz satırlı doğruluk tablolarını karşılaştırır. İki çözüm de doğrulanırsa ve tablolar farklıysa yakınlık puanı eğitim varyantı olarak gösterilir.
+- Sonuç denetimi, adım adım çözümlerde alt ifadeleri ve ara doğruluk değerlerini de sınar. Aynı alt ifadeyi bir kez çözmek yeterlidir.
+- Genel benzerlik eşiği ve tam tekrar denetimi korunur. Kaynak veride değişiklik yapılmaz.
+
+**Sınama sonuçları** · 105 birim testi geçti. 534 önerme kaydının bellek kopyalarında 2.630 ara değer, 534 sonuç ve 534 parantez örneği ayrı ayrı bozuldu. Doku 3.698 denemenin tamamını incelemeye ayırdı. Aynı 37.079 kaydın 19 denetimle taranmasında, v3.17’deki tek uyarı v3.18’de eğitim varyantı olarak sınıflandırıldı. Hiçbir kayıt atlanmadı.
 
 ## v3.17
 

@@ -321,7 +321,7 @@ function scoreTarget(){
 function limits(){
  return '<div class="q-limits">'+rubric.map(({label,maximum,description})=>`<div title="${esc(description)}"><span>${esc(label)}</span><b>${maximum}</b></div>`).join('')+'</div>'
 }
-/* Doku v3.17 · Çevrimdışı ön eleme */
+/* Doku v3.18 · Çevrimdışı ön eleme */
 function screenCell(row){
  if(!m.eleme)return ''
  const label=states[row.state]
@@ -333,7 +333,7 @@ function screening(){
  const options=Object.entries(checks).map(([k,[name,hint]])=>
   `<label class="screen-choice"><input type="checkbox" id="check-${k}" ${!old||!Object.hasOwn(old.tools,k)||old.checks.includes(k)?'checked':''}><span>${esc(name)}<small>${esc(hint)}</small></span></label>`).join('')
  dialog('Ön eleme denetimleri','select',
-  `<div class="line"><h3>Türk Veri İşleme Dokusu · v3.17</h3><span class="grow"></span><span class="pill">Model gerekmez</span></div>`+
+  `<div class="line"><h3>Türk Veri İşleme Dokusu · v3.18</h3><span class="grow"></span><span class="pill">Model gerekmez</span></div>`+
   help('Yalnızca bu bilgisayarda çalışır. Veri setindeki kod ve araçlar çalıştırılmaz. Kayıtlar ve puanlar değişmez.')+
   scopeUI()+`<div class="screen-options">${options}</div>`+
   help('Her taramada bozuk JSON satırları işaretlenir. '+(old?'Yeni tarama son raporun yerini alır. ':'')+'Anlamsal doğruluk için daha sonra yerel modelle puanlayabilirsiniz.'),
